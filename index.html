@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart Life App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+font-family: Arial;
+margin:0;
+background: linear-gradient(135deg,#4facfe,#00f2fe);
+}
+
+.container{
+max-width:420px;
+margin:auto;
+background:white;
+min-height:100vh;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1{text-align:center;}
+
+input,select,button{
+width:100%;
+padding:12px;
+margin:8px 0;
+border-radius:12px;
+border:1px solid #ddd;
+}
+
+button{
+background:#4facfe;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+button:hover{
+background:#2f80ed;
+}
+
+.menu button{font-size:18px;}
+
+.back{background:#888;}
+
+.profile-img{
+width:100px;
+height:100px;
+border-radius:50%;
+object-fit:cover;
+display:block;
+margin:auto;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="container">
+<div style="text-align:center;color:#2f80ed;font-weight:bold;">
+Website to improve the quality of life
+</div>
+
+<div style="text-align:center;margin-bottom:20px;">
+ก้าวแรกสู่การพัฒนาตัวเอง
+</div>
+
+<h1>🔐 Login</h1>
+
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">เข้าสู่ระบบ</button>
+</div>
+
+<!-- MENU -->
+<div id="menuPage" class="container" style="display:none;">
+<h1>📱 Smart Life</h1>
+
+<div class="menu">
+<button onclick="openPage('moneyPage')">💰 การเงิน</button>
+<button onclick="openPage('calPage')">🔥 แคลอรี่</button>
+<button onclick="openPage('activityPage')">⏰ กิจกรรม</button>
+<button onclick="openPage('profilePage')">👤 โปรไฟล์</button>
+</div>
+
+<button class="back" onclick="logout()">ออกจากระบบ</button>
+</div>
+
+<!-- PROFILE -->
+<div id="profilePage" class="container" style="display:none;">
+<h1>👤 โปรไฟล์</h1>
+
+<img id="profileImg" class="profile-img" src="https://via.placeholder.com/100">
+
+<input type="text" id="name" placeholder="ชื่อ">
+<input type="number" id="age" placeholder="อายุ">
+<input type="number" id="weight" placeholder="น้ำหนัก (kg)">
+<input type="text" id="goal" placeholder="เป้าหมายสุขภาพ">
+<input type="text" id="imgUrl" placeholder="ลิงก์รูปโปรไฟล์">
+
+<button onclick="saveProfile()">บันทึกโปรไฟล์</button>
+
+<button class="back" onclick="backMenu()">กลับเมนู</button>
+</div>
+
+<!-- MONEY -->
+<div id="moneyPage" class="container" style="display:none;">
+<h1>💰 การเงิน</h1>
+
+<select id="type">
+<option value="income">รายรับ</option>
+<option value="expense">รายจ่าย</option>
+</select>
+
+<input type="number" id="amount" placeholder="จำนวนเงิน">
+<button onclick="addItem()">เพิ่ม</button>
+
+<h3>รายรับ: <span id="incomeTotal">0</span></h3>
+<h3>รายจ่าย: <span id="expenseTotal">0</span></h3>
+<h3>คงเหลือ: <span id="balance">0</span></h3>
+
+<button class="back" onclick="backMenu()">กลับเมนู</button>
+</div>
+
+<!-- CALORIE -->
+<div id="calPage" class="container" style="display:none;">
+<h1>🔥 แคลอรี่</h1>
+
+<input type="number" id="foodCal" placeholder="แคลอรี่ที่กิน">
+<button onclick="addFood()">เพิ่ม</button>
+<h3>รวม: <span id="totalFoodCal">0</span></h3>
+
+<input type="number" id="walkMinutes" placeholder="เดินกี่นาที">
+<button onclick="calculateWalk()">คำนวณ</button>
+<h3>เผาผลาญ: <span id="burnCal">0</span></h3>
+
+<button class="back" onclick="backMenu()">กลับเมนู</button>
+</div>
+
+<!-- ACTIVITY -->
+<div id="activityPage" class="container" style="display:none;">
+<h1>⏰ กิจกรรม</h1>
+
+<input type="text" id="activityName" placeholder="ชื่อกิจกรรม">
+<input type="time" id="activityTime">
+<button onclick="addActivity()">เพิ่ม</button>
+
+<ul id="activityList"></ul>
+
+<button class="back" onclick="backMenu()">กลับเมนู</button>
+</div>
+
+<script>
+let currentUser=null;
+let income=0;
+let expense=0;
+let totalFoodCal=0;
+let activities=[];
+
+function login(){
+let email=emailInput=document.getElementById("email").value;
+let pass=document.getElementById("password").value;
+
+if(!email||!pass) return alert("กรอกข้อมูล");
+
+let saved=localStorage.getItem("user_"+email);
+
+if(saved && saved!==pass) return alert("รหัสผ่านไม่ถูกต้อง");
+
+localStorage.setItem("user_"+email,pass);
+currentUser=email;
+
+startApp();
+}
+
+function startApp(){
+loginPage.style.display="none";
+menuPage.style.display="block";
+
+income=Number(localStorage.getItem(currentUser+"_income"))||0;
+expense=Number(localStorage.getItem(currentUser+"_expense"))||0;
+totalFoodCal=Number(localStorage.getItem(currentUser+"_foodCal"))||0;
+activities=JSON.parse(localStorage.getItem(currentUser+"_activities"))||[];
+
+loadProfile();
+updateUI();
+renderActivities();
+
+Notification.requestPermission();
+}
+
+function openPage(page){
+menuPage.style.display="none";
+document.getElementById(page).style.display="block";
+}
+
+function backMenu(){
+moneyPage.style.display="none";
+calPage.style.display="none";
+activityPage.style.display="none";
+profilePage.style.display="none";
+menuPage.style.display="block";
+}
+
+function logout(){
+location.reload();
+}
+
+function updateUI(){
+incomeTotal.innerText=income;
+expenseTotal.innerText=expense;
+balance.innerText=income-expense;
+totalFoodCal.innerText=totalFoodCal;
+}
+
+function addItem(){
+let type=document.getElementById("type").value;
+let amount=parseFloat(document.getElementById("amount").value);
+
+if(isNaN(amount)) return alert("ใส่จำนวนเงิน");
+
+if(type==="income") income+=amount;
+else expense+=amount;
+
+localStorage.setItem(currentUser+"_income",income);
+localStorage.setItem(currentUser+"_expense",expense);
+updateUI();
+}
+
+function addFood(){
+let cal=parseFloat(foodCal.value);
+if(isNaN(cal)) return alert("ใส่แคลอรี่");
+
+totalFoodCal+=cal;
+localStorage.setItem(currentUser+"_foodCal",totalFoodCal);
+updateUI();
+}
+
+function calculateWalk(){
+let m=walkMinutes.value;
+burnCal.innerText=m*4;
+}
+
+function addActivity(){
+let name=activityName.value;
+let time=activityTime.value;
+
+activities.push({name,time});
+localStorage.setItem(currentUser+"_activities",JSON.stringify(activities));
+renderActivities();
+}
+
+function renderActivities(){
+activityList.innerHTML="";
+activities.forEach(a=>{
+let li=document.createElement("li");
+li.innerText=a.name+" - "+a.time;
+activityList.appendChild(li);
+});
+}
+
+function saveProfile(){
+let profile={
+name:name.value,
+age:age.value,
+weight:weight.value,
+goal:goal.value,
+img:imgUrl.value
+};
+
+localStorage.setItem(currentUser+"_profile",JSON.stringify(profile));
+loadProfile();
+alert("บันทึกโปรไฟล์แล้ว");
+}
+
+function loadProfile(){
+let profile=JSON.parse(localStorage.getItem(currentUser+"_profile"))||{};
+
+name.value=profile.name||"";
+age.value=profile.age||"";
+weight.value=profile.weight||"";
+goal.value=profile.goal||"";
+imgUrl.value=profile.img||"";
+
+if(profile.img){
+profileImg.src=profile.img;
+}
+}
+
+setInterval(()=>{
+let now=new Date().toTimeString().slice(0,5);
+activities.forEach(a=>{
+if(a.time===now){
+new Notification("แจ้งเตือนกิจกรรม",{body:a.name});
+}
+});
+},30000);
+</script>
+
+</body>
+</html>
